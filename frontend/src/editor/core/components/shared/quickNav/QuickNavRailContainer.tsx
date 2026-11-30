@@ -80,17 +80,6 @@ export function QuickNavRailContainer({
                   onClick={onInvite}
                 />
               )}
-              {onOpenDocs && (
-                <RailButton
-                  label={t("quickNav.docs", "Documentation")}
-                  // No `filled`: the mark is a ring around a stroked glyph, so a
-                  // fill swallows the question mark and leaves a blank disc.
-                  icon={<Icon name="circle-question-mark" size="1.125rem" />}
-                  current={docsActive}
-                  testId="docs-button"
-                  onClick={onOpenDocs}
-                />
-              )}
               {onOpenAccount && (
                 <QuickNavRailAccount
                   onOpenSettings={onOpenAccount}
