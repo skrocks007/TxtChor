@@ -1,32 +1,37 @@
 <p align="center">
-  <img src="frontend/public/android-chrome-192x192.png" alt="TxtChor Logo" width="120" height="120" />
+  <img src="frontend/public/android-chrome-192x192.png" alt="TxtChor logo" width="112" height="112" />
 </p>
 
 <h1 align="center">TxtChor</h1>
 
 <p align="center">
-  <strong>Modern, Privacy-First, Self-Hosted PDF & Text Processing Suite</strong>
+  <strong>A privacy-first, self-hosted PDF and text processing suite.</strong>
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL%20v3.0-00E5BE.svg?style=flat-square" alt="License: GPL v3.0" /></a>
+  Work with documents in your browser, with server-side processing available for advanced tasks.
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL%20v3.0-00E5BE.svg?style=flat-square" alt="GPL v3.0 license" /></a>
   <a href="https://react.dev"><img src="https://img.shields.io/badge/React-19.x-61DAFB.svg?style=flat-square&logo=react&logoColor=black" alt="React 19" /></a>
-  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5.x-3178C6.svg?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" /></a>
-  <a href="https://vite.dev"><img src="https://img.shields.io/badge/Vite-7.x-646CFF.svg?style=flat-square&logo=vite&logoColor=white" alt="Vite" /></a>
-  <a href="https://spring.io/projects/spring-boot"><img src="https://img.shields.io/badge/Spring%20Boot-3.x-6DB33F.svg?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot" /></a>
-  <a href="https://www.docker.com"><img src="https://img.shields.io/badge/Docker-Ready-2496ED.svg?style=flat-square&logo=docker&logoColor=white" alt="Docker Ready" /></a>
-  <img src="https://img.shields.io/badge/Theme-Obsidian%20Glass-10141D.svg?style=flat-square" alt="Obsidian Glass Theme" />
-  <img src="https://img.shields.io/badge/PRs-Welcome-brightgreen.svg?style=flat-square" alt="PRs Welcome" />
+  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5.x-3178C6.svg?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5" /></a>
+  <a href="https://vite.dev"><img src="https://img.shields.io/badge/Vite-7.x-646CFF.svg?style=flat-square&logo=vite&logoColor=white" alt="Vite 7" /></a>
+  <a href="https://spring.io/projects/spring-boot"><img src="https://img.shields.io/badge/Spring%20Boot-3.x-6DB33F.svg?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot 3" /></a>
+  <a href="https://www.docker.com"><img src="https://img.shields.io/badge/Docker-Ready-2496ED.svg?style=flat-square&logo=docker&logoColor=white" alt="Docker-ready" /></a>
+  <img src="https://img.shields.io/badge/Theme-Obsidian%20Glass-10141D.svg?style=flat-square" alt="Obsidian Glass theme" />
+  <img src="https://img.shields.io/badge/Contributions-Welcome-brightgreen.svg?style=flat-square" alt="Contributions welcome" />
 </p>
 
 <p align="center">
-  <a href="#overview">Overview</a> •
-  <a href="#key-features">Key Features</a> •
-  <a href="#complete-tools-catalog">Tools Catalog</a> •
-  <a href="#quick-start">Quick Start</a> •
-  <a href="#architecture">Architecture</a> •
-  <a href="#deployment">Deployment</a> •
-  <a href="#configuration">Configuration</a> •
+  <a href="#overview">Overview</a> ·
+  <a href="#highlights">Highlights</a> ·
+  <a href="#tools">Tools</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#deployment">Deployment</a> ·
+  <a href="#contributing">Contributing</a> ·
   <a href="#license">License</a>
 </p>
 
@@ -34,218 +39,238 @@
 
 ## Overview
 
-**TxtChor** is a powerful, privacy-first, fully self-hosted web application engineered for advanced PDF manipulation and text workflows. Built on a hybrid client-first architecture, TxtChor executes standard document manipulations directly inside your browser with near-zero latency, while delegating compute-heavy operations (OCR, digital certificate signing, and complex format conversions) to an integrated high-performance backend.
+**TxtChor** is a self-hosted web application for PDF manipulation and text workflows. It uses a hybrid, client-first architecture: many everyday document operations run directly in the browser, while selected compute-intensive tasks—such as OCR, certificate-based signing, and advanced conversions—are handled by the backend.
 
-Wrapped in an **Obsidian Dark Glassmorphism** interface, TxtChor delivers the complete power of desktop document utilities into a self-hosted cloud portal—free of telemetry leaks, tracking, or file-size restrictions.
+The interface uses an **Obsidian-inspired dark glass design** with document previews, practical workflows, and keyboard-driven navigation. Run TxtChor locally or deploy it to a server using Docker Compose.
 
 ### Why TxtChor?
 
-- 🔒 **100% Private & Air-Gapped Capable**: Documents are processed locally in your browser by default. Nothing leaves your machine without your explicit request.
-- ⚡ **Zero-Latency Client Engine**: Operations like page reordering, merging, splitting, watermarking, and rotation happen in milliseconds using WebAssembly and WebWorkers.
-- 🛠️ **30+ Production-Ready Tools**: Complete toolkit spanning editing, security, OCR, electronic signatures, and format interoperability.
-- 🎨 **Obsidian Glassmorphism Aesthetic**: Sleek, eye-friendly dark design language with intuitive navigation and live thumbnail inspectors.
-- ⌨️ **Super Search Command Palette (`Ctrl + K`)**: Instant keyboard navigation to jump between tools and document actions.
-- 🐳 **One-Command Docker Deployment**: Ready to launch on any Linux server, VPS, or home lab with Docker Compose.
+- **Privacy-focused processing:** Many document operations run locally in your browser, so files do not need to be uploaded for those tasks.
+- **Fast document workflows:** Browser-based processing supports operations such as merging, splitting, reordering, rotating, and watermarking PDFs.
+- **Broad toolkit:** Tools cover document organization, editing, OCR, security, signatures, and format conversion.
+- **Keyboard-friendly navigation:** Use the command palette with `Ctrl + K` to find tools and actions.
+- **Self-hosted deployment:** Run the application on your own machine, server, VPS, or home lab.
+- **Offline-ready frontend:** The application includes Progressive Web App (PWA) support.
 
----
+> **Privacy note:** Local browser processing and backend processing are different. Tasks identified as server-accelerated send the relevant document data to your configured TxtChor backend. Review your deployment and access controls before handling confidential documents.
 
-## Key Features
+## Highlights
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                               TxtChor                                  │
-├───────────────────────┬────────────────────────┬───────────────────────┤
-│  📄 Assemble & Layout │  ✏️ Edit & OCR         │  🛡️ Security & Privacy│
-│  • Merge PDFs         │  • PDF Text Editor     │  • Password Encryption│
-│  • Split & Reorder    │  • Searchable OCR      │  • Redact Sensitive   │
-│  • Multi-Page N-Up    │  • Text Extraction     │  • Sanitize & Strip   │
-│  • Scale, Crop, Trim  │  • Smart Auto-Rename   │  • Flatten Forms      │
-├───────────────────────┼────────────────────────┼───────────────────────┤
-│  ✍️ Sign & Annotate   │  🔄 Convert & Export   │  ⚡ Power Workflows   │
-│  • Draw Signatures    │  • Images to PDF       │  • Super Search (⌘K)  │
-│  • PKCS#12 Certs      │  • PDF to High-Res PNG │  • Batch Automation   │
-│  • Watermark & Stamps │  • Word, HTML, CSV     │  • Offline PWA Ready  │
-│  • Bate Page Numbers  │  • Extract Images      │  • Multi-Language UI  │
-└───────────────────────┴────────────────────────┴───────────────────────┘
-```
+| Assemble and organize | Edit and extract | Protect and sign |
+|---|---|---|
+| Merge and split PDFs | Edit PDF text | Password-protect PDFs |
+| Reorder and rotate pages | OCR and searchable PDFs | Redact sensitive content |
+| Crop, resize, and remove pages | Extract text and images | Sanitize document metadata |
+| Create multi-page layouts | Compare PDFs | Sign and verify documents |
 
----
+| Convert and export | Automate and navigate | Personalize |
+|---|---|---|
+| Images to PDF | Command palette (`Ctrl + K`) | Dark glass interface |
+| PDF pages to images | Batch workflows | Multi-language interface |
+| Export to Office formats | PWA support | Document previews |
 
-## Complete Tools Catalog
+## Tools
 
-### 1. Document Assembly & Layout
-| Tool | Description | Processing Mode |
-|---|---|:---:|
-| **Merge PDFs** | Combine multiple PDF files in any order with interactive page drag-and-drop. | Browser (Local) |
-| **Split & Extract** | Extract specific page ranges (`1-4, 8, 12-end`), burst into individual pages, or split by size. | Browser (Local) |
-| **Reorganize Pages** | Visual grid interface to rearrange, duplicate, or delete pages on the fly. | Browser (Local) |
-| **Rotate Pages** | Rotate selected pages or whole documents in 90°, 180°, or 270° increments. | Browser (Local) |
-| **Remove Pages** | Surgically delete unnecessary pages from any document. | Browser (Local) |
-| **Multi-Page Layout (N-Up)** | Impose multiple pages (2-up, 4-up) onto single sheets for printing and booklets. | Browser (Local) |
-| **Scale & Resize** | Standardize page dimensions to international paper sizes (A4, Letter, A3, Legal). | Browser (Local) |
-| **Crop Margins** | Trim whitespace borders and customize bounding boxes for e-readers and mobile devices. | Browser (Local) |
-| **Single Continuous Page** | Stitch multi-page documents into a continuous vertical scroll canvas. | Browser (Local) |
-| **Remove Blank Pages** | Automatically detect and remove accidental blank scanner pages using pixel density checks. | Hybrid / Server |
+The following catalog describes the tools included in TxtChor and their processing modes.
 
-### 2. PDF Text Editing, OCR & Analytics
-| Tool | Description | Processing Mode |
-|---|---|:---:|
-| **PDF Text Editor** | Live inline text editing, replacement, typography formatting, and shape insertion. | Browser (Local) |
-| **OCR & Searchable PDF** | High-accuracy Optical Character Recognition converting scans into searchable text. | Server-Accelerated |
-| **Text Extraction** | Extract clean raw text, calculate word counts, character counts, and export to Markdown/JSON. | Browser (Local) |
-| **Auto Rename PDF** | Analyze document headings, dates, and title metadata to automatically generate filenames. | Browser (Local) |
-| **Compare PDFs** | Visual and structural diff viewer showing additions, deletions, and percentage variances. | Browser (Local) |
+### 1. Document assembly and layout
 
-### 3. Security, Privacy & Integrity
-| Tool | Description | Processing Mode |
-|---|---|:---:|
-| **Password Protection** | Apply standard 128-bit / 256-bit AES encryption and customize user/owner permissions. | Browser (Local) |
-| **Unlock PDF** | Remove encryption passwords and permissions restrictions from documents you own. | Browser (Local) |
-| **Redact & Censor** | Permanently remove sensitive PII, numbers, or confidential passages from the underlying stream. | Browser (Local) |
-| **Sanitize PDF** | Strip hidden document metadata, author identities, history, and unreferenced objects. | Browser (Local) |
-| **Flatten Forms** | Flatten interactive forms, checkboxes, annotations, and calculations into permanent graphics. | Browser (Local) |
-| **JavaScript Audit** | Inspect, audit, and remove embedded scripts and potential macro exploits. | Browser (Local) |
-| **Repair PDF** | Rebuild broken xref tables, re-index trailer dictionaries, and salvage damaged files. | Server-Accelerated |
+| Tool | Description | Processing |
+|---|---|---|
+| **Merge PDFs** | Combine multiple PDF files in a chosen order using drag-and-drop. | Browser (local) |
+| **Split and extract** | Extract page ranges (for example, `1-4, 8, 12-end`), split into individual pages, or split by size. | Browser (local) |
+| **Reorganize pages** | Rearrange, duplicate, or delete pages in a visual grid. | Browser (local) |
+| **Rotate pages** | Rotate selected pages or an entire document by 90°, 180°, or 270°. | Browser (local) |
+| **Remove pages** | Delete unwanted pages from a PDF. | Browser (local) |
+| **Multi-page layout (N-Up)** | Place multiple PDF pages on one sheet, such as 2-up or 4-up layouts. | Browser (local) |
+| **Scale and resize** | Standardize page dimensions to A4, Letter, A3, Legal, and other sizes. | Browser (local) |
+| **Crop margins** | Trim whitespace and adjust page boundaries. | Browser (local) |
+| **Single continuous page** | Combine multi-page content into one continuous vertical page. | Browser (local) |
+| **Remove blank pages** | Detect and remove blank scanned pages using pixel-density checks. | Hybrid / server |
 
-### 4. Annotation, Stamps & Signatures
-| Tool | Description | Processing Mode |
-|---|---|:---:|
-| **Draw Signature** | Interactive canvas draw pad to create, customize, and stamp personal signatures. | Browser (Local) |
-| **Certificate Sign** | Cryptographically sign documents using PKCS#12 / PFX digital certificates. | Server-Accelerated |
-| **Verify Signatures** | Inspect digital certificates, timestamp authorities (TSA), and cryptographic validity. | Server-Accelerated |
-| **Timestamp PDF** | Attach RFC 3161 compliant cryptographic timestamps to freeze document state in time. | Server-Accelerated |
-| **Add Watermark** | Stamp diagonal, centered, or repeating text watermarks with custom opacity and rotation. | Browser (Local) |
-| **Page Numbering** | Insert automated pagination (`Page X of Y`, Bates numbering) across headers and footers. | Browser (Local) |
-| **Image & Seal Stamp** | Place transparent logos, company seals, or approval badges onto pages with precision controls. | Browser (Local) |
+### 2. PDF editing, OCR, and analysis
 
-### 5. Conversion & Utilities
-| Tool | Description | Processing Mode |
-|---|---|:---:|
-| **Images to PDF** | Convert collections of JPG, PNG, WebP, and TIFF images into standardized PDFs. | Browser (Local) |
-| **PDF to Images** | Render pages into high-resolution PNG or JPEG archives packaged into ZIP files. | Browser (Local) |
-| **Extract Images** | Extract every embedded raster graphic and photograph stored inside a document. | Browser (Local) |
-| **Convert to Office** | Export PDFs to Microsoft Word (.docx), HTML, Markdown, and CSV tables. | Server-Accelerated |
-| **Metadata Editor** | View technical specifications and modify Title, Author, Subject, Keywords, and Creator tags. | Browser (Local) |
+| Tool | Description | Processing |
+|---|---|---|
+| **PDF text editor** | Edit text inline, replace content, format typography, and insert shapes. | Browser (local) |
+| **OCR and searchable PDF** | Recognize text in scanned documents and create searchable PDFs. | Server-accelerated |
+| **Text extraction** | Extract text, calculate word and character counts, and export to Markdown or JSON. | Browser (local) |
+| **Auto-rename PDF** | Use document headings, dates, and title metadata to suggest filenames. | Browser (local) |
+| **Compare PDFs** | Compare documents with a visual and structural difference viewer. | Browser (local) |
 
----
+### 3. Security, privacy, and document integrity
 
-## Architecture
+| Tool | Description | Processing |
+|---|---|---|
+| **Password protection** | Apply 128-bit or 256-bit AES encryption and configure document permissions. | Browser (local) |
+| **Unlock PDF** | Remove password protection or restrictions from documents you are authorized to access. | Browser (local) |
+| **Redact and censor** | Permanently remove selected sensitive content from a document. | Browser (local) |
+| **Sanitize PDF** | Remove hidden metadata, author information, and unreferenced objects. | Browser (local) |
+| **Flatten forms** | Convert form fields, checkboxes, annotations, and calculations into static page content. | Browser (local) |
+| **JavaScript audit** | Inspect and remove embedded PDF JavaScript. | Browser (local) |
+| **Repair PDF** | Rebuild damaged PDF structures and attempt to recover readable content. | Server-accelerated |
 
-TxtChor employs a modern decoupled architecture that guarantees instant user feedback while supporting heavy server-side workloads:
+### 4. Annotation, stamps, and signatures
 
-```mermaid
-flowchart TD
-    subgraph Client["Client Browser (TxtChor SPA)"]
-        UI["React 19 + Mantine UI\n(Obsidian Dark Glassmorphism)"]
-        Search["Super Search (Ctrl+K)\nCommand Palette"]
-        Engine["Client PDF Engine\n(@cantoo/pdf-lib, pdfjs-dist, WebWorkers)"]
-        Cache["IndexedDB Storage\n(Session Files & History)"]
-    end
+| Tool | Description | Processing |
+|---|---|---|
+| **Draw signature** | Create a signature using an interactive drawing canvas. | Browser (local) |
+| **Certificate signing** | Sign documents using PKCS#12 / PFX digital certificates. | Server-accelerated |
+| **Verify signatures** | Inspect digital certificates, timestamps, and signature validity. | Server-accelerated |
+| **Timestamp PDF** | Add RFC 3161-compliant cryptographic timestamps. | Server-accelerated |
+| **Add watermark** | Add diagonal, centered, or repeating text watermarks. | Browser (local) |
+| **Page numbering** | Add page numbers, `Page X of Y`, or Bates numbering. | Browser (local) |
+| **Image and seal stamp** | Place logos, seals, or approval images on PDF pages. | Browser (local) |
 
-    subgraph Backend["TxtChor Backend (Server / Docker)"]
-        API["Spring Boot REST API Gateway\n(:8080)"]
-        OCR["Tesseract OCR Engine\n(Multi-Language Packs)"]
-        Crypto["Crypto & Security Services\n(PKCS#12, OpenSSL, QPDF)"]
-        Conversion["Format Converter Pipeline\n(LibreOffice, Ghostscript)"]
-    end
+### 5. Conversion and utilities
 
-    UI --> Search
-    UI --> Engine
-    Engine --> Cache
-    UI -. "Server-Side Tasks (OCR, Certs, Repair)" .-> API
-    API --> OCR
-    API --> Crypto
-    API --> Conversion
-```
+| Tool | Description | Processing |
+|---|---|---|
+| **Images to PDF** | Convert JPG, PNG, WebP, and TIFF images into PDF files. | Browser (local) |
+| **PDF to images** | Render PDF pages as high-resolution PNG or JPEG files and package them in a ZIP archive. | Browser (local) |
+| **Extract images** | Extract embedded raster images from a PDF. | Browser (local) |
+| **Convert to Office formats** | Export PDF content to Word (`.docx`), HTML, Markdown, and CSV. | Server-accelerated |
+| **Metadata editor** | View and edit document title, author, subject, keywords, and creator metadata. | Browser (local) |
 
----
+## Getting started
 
-## Quick Start
+### Option 1: Docker Compose (recommended)
 
-### 1. Run with Docker Compose (Recommended)
+**Prerequisite:** Install [Docker](https://docs.docker.com/get-docker/) with Docker Compose support.
 
-The easiest way to self-host TxtChor on your own server or local machine:
+1. Clone the repository:
 
-```bash
-# Clone the repository
-git clone https://github.com/<YOUR-USERNAME>/TxtChor.git
-cd TxtChor
+   ```bash
+   git clone https://github.com/skrocks007/TxtChor.git
+   cd TxtChor
+   ```
 
-# Start the stack
-docker compose up -d
-```
+2. Start the application:
 
-Open your browser at **`http://localhost:8080`**.
+   ```bash
+   docker compose up -d
+   ```
 
-To stop the containers:
+3. Open the application:
+
+   [http://localhost:8080](http://localhost:8080)
+
+To stop the application:
+
 ```bash
 docker compose down
 ```
 
----
+### Option 2: Docker CLI
 
-### 2. Run with Docker CLI
+If you already have a built or published `txtchor:latest` image, run:
 
 ```bash
 docker run -d \
-  -p 8080:8080 \
-  -v txtchor_data:/app/data \
   --name txtchor \
   --restart unless-stopped \
+  -p 8080:8080 \
+  -v txtchor_data:/app/data \
   txtchor:latest
 ```
 
----
+Then visit [http://localhost:8080](http://localhost:8080).
 
-### 3. Local Development
+### Option 3: Local development
 
 #### Prerequisites
-- **Node.js**: v20.x or v22.x
-- **Java**: JDK 17 or JDK 21
 
-#### Step 1: Start Frontend Dev Server
+- **Node.js:** v20.x or v22.x
+- **Java:** JDK 17 or JDK 21
+- **npm**
+
+#### Start the frontend
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-The frontend dev server runs at **`http://localhost:5173`**.
 
-#### Step 2: Start Backend Server
-In a separate terminal:
+The Vite development server runs at [http://localhost:5173](http://localhost:5173).
+
+#### Start the backend
+
+In a separate terminal, from the repository root:
+
 ```bash
-# From the repository root
 java -jar backend/TxtChor-backend.jar --server.port=8080
 ```
-The Vite dev server automatically proxies `/api` calls to `http://localhost:8080`.
 
----
+The Vite development server proxies `/api` requests to `http://localhost:8080`.
+
+## Architecture
+
+TxtChor separates the browser-based document experience from backend services. This allows supported operations to run locally while selected advanced tasks use server-side processing.
+
+```mermaid
+flowchart TD
+    subgraph Client["Client browser — TxtChor SPA"]
+        UI["React 19 + Mantine UI"]
+        Search["Command palette — Ctrl + K"]
+        Engine["Client PDF engine<br/>pdf-lib, PDF.js, Web Workers"]
+        Cache["IndexedDB<br/>Session files and history"]
+        UI --> Search
+        UI --> Engine
+        Engine --> Cache
+    end
+
+    subgraph Backend["TxtChor backend"]
+        API["Spring Boot REST API<br/>Port 8080"]
+        OCR["Tesseract OCR"]
+        Security["Cryptography and security<br/>PKCS#12, OpenSSL, QPDF"]
+        Convert["Conversion pipeline<br/>LibreOffice, Ghostscript"]
+        API --> OCR
+        API --> Security
+        API --> Convert
+    end
+
+    UI -. "Server-side tasks" .-> API
+```
+
+### Technology stack
+
+| Area | Technologies |
+|---|---|
+| Frontend | [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [Vite](https://vite.dev/), [Mantine UI](https://mantine.dev/), [Tailwind CSS](https://tailwindcss.com/) |
+| PDF and document engines | [`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), [`pdfjs-dist`](https://mozilla.github.io/pdf.js/), [`@embedpdf`](https://embedpdf.com/) |
+| Backend | [Java 17/21](https://www.oracle.com/java/), [Spring Boot 3](https://spring.io/projects/spring-boot) |
+| OCR and document processing | Tesseract OCR, LibreOffice, Ghostscript, OpenSSL, QPDF |
+| Deployment | [Docker](https://www.docker.com/), [Docker Compose](https://docs.docker.com/compose/) |
 
 ## Configuration
 
-TxtChor can be configured via environment variables in `docker-compose.yml` or your `.env` file:
+Configure the application through environment variables in your Docker Compose configuration or `.env` file.
 
 | Variable | Default | Description |
 |---|---|---|
 | `SERVER_PORT` | `8080` | Backend and application HTTP port. |
-| `SECURITY_ENABLE_LOGIN` | `false` | Enable user authentication and multi-user login. |
-| `SYSTEM_DEFAULTLOCALE` | `en-US` | Default interface locale (supports 40+ languages). |
-| `INSTALL_BOOK_AND_ADVANCED_HTML_OPS` | `true` | Enable advanced conversion and layout pipelines. |
-| `TESSDATA_PREFIX` | `/usr/share/tessdata` | Path to OCR language training models. |
+| `SECURITY_ENABLE_LOGIN` | `false` | Enables user authentication and multi-user login. |
+| `SYSTEM_DEFAULTLOCALE` | `en-US` | Default interface locale. The application lists support for 40+ languages. |
+| `INSTALL_BOOK_AND_ADVANCED_HTML_OPS` | `true` | Enables advanced conversion and layout operations. |
+| `TESSDATA_PREFIX` | `/usr/share/tessdata` | Location of Tesseract OCR language data. |
 
----
+> Change defaults as appropriate for your environment. In particular, do not expose an unauthenticated instance to an untrusted network.
 
-## Production Deployment
+## Deployment
 
-### Nginx Reverse Proxy with SSL
-
-For public internet deployments with automatic HTTPS via Let's Encrypt:
+For a public-facing deployment, place TxtChor behind a reverse proxy and configure HTTPS. The following is an example Nginx server block; adapt the domain and certificate configuration to your environment.
 
 ```nginx
 server {
+    listen 443 ssl http2;
     server_name pdf.yourdomain.com;
 
     client_max_body_size 500M;
+
+    # Configure your TLS certificate and key here.
+    # ssl_certificate     /path/to/fullchain.pem;
+    # ssl_certificate_key /path/to/privkey.pem;
 
     location / {
         proxy_pass http://127.0.0.1:8080;
@@ -259,45 +284,50 @@ server {
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
     }
-
-    listen 443 ssl http2;
-    # SSL certificate directives managed by certbot
 }
 ```
 
-For complete production documentation (including Systemd service files, Traefik, Caddy, and persistent backups), see [DEPLOYMENT.md](DEPLOYMENT.md).
+For additional deployment guidance—including systemd services, Traefik, Caddy, and persistent backups—see [DEPLOYMENT.md](DEPLOYMENT.md).
 
 For development standards and engineering practices, see [PROTOCOL.md](PROTOCOL.md).
 
----
+## Keyboard shortcuts
 
-## Tech Stack Summary
-
-- **Frontend**: [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [Vite](https://vite.dev/), [Mantine UI](https://mantine.dev/), [Tailwind CSS](https://tailwindcss.com/)
-- **Document Engines**: [`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), [`pdfjs-dist`](https://mozilla.github.io/pdf.js/), [`@embedpdf`](https://embedpdf.com/)
-- **Backend**: [Java 17/21](https://www.oracle.com/java/), [Spring Boot 3](https://spring.io/projects/spring-boot)
-- **Deployment**: [Docker](https://www.docker.com/), [Docker Compose](https://docs.docker.com/compose/)
-
----
+| Shortcut | Action |
+|---|---|
+| `Ctrl + K` | Open the command palette |
 
 ## Contributing
 
-Contributions, feature requests, and bug reports are welcome!
+Contributions, feature requests, and bug reports are welcome.
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'feat: Add AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+1. Fork the repository.
+2. Create a feature branch:
 
----
+   ```bash
+   git checkout -b feature/your-feature
+   ```
+
+3. Commit your changes:
+
+   ```bash
+   git commit -m "feat: describe your change"
+   ```
+
+4. Push your branch:
+
+   ```bash
+   git push origin feature/your-feature
+   ```
+
+5. Open a pull request describing your changes.
 
 ## License
 
-This project is licensed under the [GNU General Public License v3.0](LICENSE).
+TxtChor is licensed under the **GNU General Public License v3.0**. See the [LICENSE](LICENSE) file for details.
 
 ---
 
 <p align="center">
-  Crafted with care for privacy, performance, and modern document workflows.
+  Built with care for privacy, performance, and better document workflows.
 </p>
