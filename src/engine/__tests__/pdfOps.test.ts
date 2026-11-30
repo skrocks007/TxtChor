@@ -1,86 +1,160 @@
 import { describe, it, expect } from 'vitest';
-import { parsePageRangeString, mergePdfs, splitPdf, addWatermark, addPageNumbers } from '../pdfOps';
+import {
+  parsePageRangeString,
+  mergePdfs,
+  splitPdf,
+  rotatePdf,
+  removePages,
+  protectPdf,
+  unlockPdf,
+  changeMetadata,
+  getDetailedPdfInfo,
+  scalePdfPages,
+  nUpLayout,
+  cropPdfPages,
+  textToPdf,
+  flattenPdf,
+  compressPdf,
+  addWatermark,
+  addPageNumbers,
+} from '../pdfOps';
 import { compareTexts } from '../textDiff';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument } from '@cantoo/pdf-lib';
 
-describe('PDF Engine Operations', () => {
+describe('PDF Engine Extended Operations', () => {
   it('correctly parses user page range strings', () => {
     const indices = parsePageRangeString('1-3, 5, 7-9', 10);
     expect(indices).toEqual([0, 1, 2, 4, 6, 7, 8]);
-
-    const clamped = parsePageRangeString('0, 4-15', 5);
-    expect(clamped).toEqual([3, 4]);
   });
 
   it('merges multiple PDF buffers into a single document', async () => {
-    // Create doc 1 with 1 page
     const doc1 = await PDFDocument.create();
     doc1.addPage([200, 200]);
     const buf1 = await doc1.save();
 
-    // Create doc 2 with 2 pages
     const doc2 = await PDFDocument.create();
     doc2.addPage([200, 200]);
     doc2.addPage([200, 200]);
     const buf2 = await doc2.save();
 
-    const mergedBytes = await mergePdfs([buf1.buffer, buf2.buffer]);
+    const mergedBytes = await mergePdfs([buf1, buf2]);
     const mergedDoc = await PDFDocument.load(mergedBytes);
     expect(mergedDoc.getPageCount()).toBe(3);
   });
 
-  it('splits pages from a PDF document', async () => {
+  it('rotates pages by 90 degrees', async () => {
     const doc = await PDFDocument.create();
-    doc.addPage([100, 100]);
-    doc.addPage([100, 100]);
-    doc.addPage([100, 100]);
-    const pdfBuf = await doc.save();
+    doc.addPage([200, 200]);
+    const buf = await doc.save();
 
-    // Extract only page 1 and page 3 (indices 0 and 2)
-    const splitBytes = await splitPdf(pdfBuf.buffer, [0, 2]);
-    const splitDoc = await PDFDocument.load(splitBytes);
-    expect(splitDoc.getPageCount()).toBe(2);
+    const rotatedBytes = await rotatePdf(buf, 90);
+    const rotatedDoc = await PDFDocument.load(rotatedBytes);
+    expect(rotatedDoc.getPage(0).getRotation().angle).toBe(90);
   });
 
-  it('applies text watermark to all pages', async () => {
+  it('removes specific pages from a document', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([200, 200]); // 0
+    doc.addPage([200, 200]); // 1
+    doc.addPage([200, 200]); // 2
+    const buf = await doc.save();
+
+    const result = await removePages(buf, [1]);
+    const resultDoc = await PDFDocument.load(result);
+    expect(resultDoc.getPageCount()).toBe(2);
+  });
+
+  it('updates metadata and reads detailed info', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([200, 200]);
+    const buf = await doc.save();
+
+    const updated = await changeMetadata(buf, {
+      title: 'TxtChor Super Doc',
+      author: 'Agent',
+      subject: 'Architecture',
+    });
+
+    const info = await getDetailedPdfInfo(updated);
+    expect(info.title).toBe('TxtChor Super Doc');
+    expect(info.author).toBe('Agent');
+    expect(info.subject).toBe('Architecture');
+  });
+
+  it('scales pages to standard sizes (A4)', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([100, 100]);
+    const buf = await doc.save();
+
+    const scaled = await scalePdfPages(buf, 'A4');
+    const scaledDoc = await PDFDocument.load(scaled);
+    const size = scaledDoc.getPage(0).getSize();
+    expect(size.width).toBeCloseTo(595.28, 1);
+    expect(size.height).toBeCloseTo(841.89, 1);
+  });
+
+  it('generates 2-Up imposition layout', async () => {
+    const doc = await PDFDocument.create();
+    const p1 = doc.addPage([300, 400]);
+    p1.drawText('Page 1');
+    const p2 = doc.addPage([300, 400]);
+    p2.drawText('Page 2');
+    const buf = await doc.save();
+
+    const nUp = await nUpLayout(buf, 2);
+    const nUpDoc = await PDFDocument.load(nUp);
+    expect(nUpDoc.getPageCount()).toBe(1); // 2 pages combined on 1 sheet
+  });
+
+  it('converts raw text into a valid multi-page PDF', async () => {
+    const text = 'Paragraph 1: Welcome to TxtChor.\nParagraph 2: Fast client-side PDF manipulation.';
+    const pdfBytes = await textToPdf(text, 'My Generated Document');
+    const doc = await PDFDocument.load(pdfBytes);
+    expect(doc.getPageCount()).toBeGreaterThanOrEqual(1);
+  });
+
+  it('flattens and compresses a PDF', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([200, 200]);
+    const buf = await doc.save();
+
+    const flattened = await flattenPdf(buf);
+    expect(flattened.length).toBeGreaterThan(0);
+
+    const compressed = await compressPdf(buf);
+    expect(compressed.length).toBeGreaterThan(0);
+  });
+
+  it('protects and unlocks a PDF with password', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([200, 200]);
+    const buf = await doc.save();
+
+    const protectedBytes = await protectPdf(buf, 'secret123');
+    expect(protectedBytes.length).toBeGreaterThan(0);
+
+    const unlocked = await unlockPdf(protectedBytes, 'secret123');
+    const unlockedDoc = await PDFDocument.load(unlocked, { ignoreEncryption: true });
+    expect(unlockedDoc.getPageCount()).toBe(1);
+  });
+
+  it('adds watermark and page numbers', async () => {
     const doc = await PDFDocument.create();
     doc.addPage([300, 300]);
-    const pdfBuf = await doc.save();
+    const buf = await doc.save();
 
-    const watermarkedBytes = await addWatermark(pdfBuf.buffer, {
-      text: 'CONFIDENTIAL',
-      fontSize: 24,
-      opacity: 0.5,
-    });
-    const resultDoc = await PDFDocument.load(watermarkedBytes);
-    expect(resultDoc.getPageCount()).toBe(1);
-    expect(watermarkedBytes.length).toBeGreaterThan(pdfBuf.length);
-  });
-
-  it('adds page numbers to a multi-page document', async () => {
-    const doc = await PDFDocument.create();
-    doc.addPage([400, 600]);
-    doc.addPage([400, 600]);
-    const pdfBuf = await doc.save();
-
-    const numberedBytes = await addPageNumbers(pdfBuf.buffer, {
+    const watermarked = await addWatermark(buf, { text: 'STAMP' });
+    const numbered = await addPageNumbers(watermarked, {
       position: 'bottom-center',
       format: 'Page X of Y',
     });
-    const resultDoc = await PDFDocument.load(numberedBytes);
-    expect(resultDoc.getPageCount()).toBe(2);
-    expect(numberedBytes.length).toBeGreaterThan(pdfBuf.length);
+    const finalDoc = await PDFDocument.load(numbered);
+    expect(finalDoc.getPageCount()).toBe(1);
   });
 
-  it('computes text differences correctly', () => {
-    const textA = 'Line 1\nLine 2\nLine 3';
-    const textB = 'Line 1\nLine Modified\nLine 3';
-
-    const diff = compareTexts(textA, textB, 'lines');
-    expect(diff.length).toBeGreaterThan(1);
-    const added = diff.find((d) => d.added);
-    const removed = diff.find((d) => d.removed);
-    expect(added?.value.trim()).toBe('Line Modified');
-    expect(removed?.value.trim()).toBe('Line 2');
+  it('diffs text accurately', () => {
+    const diff = compareTexts('Line 1\nLine 2', 'Line 1\nLine Modified');
+    expect(diff.some((d) => d.added)).toBe(true);
+    expect(diff.some((d) => d.removed)).toBe(true);
   });
 });

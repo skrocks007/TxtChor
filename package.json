@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
     "canvas-confetti": "^1.9.4",
     "diff": "^7.0.0",
     "jszip": "^3.10.1",

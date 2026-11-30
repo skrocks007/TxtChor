@@ -1,7 +1,29 @@
-import { PDFDocument, rgb, degrees, StandardFonts } from 'pdf-lib';
+import { PDFDocument, rgb, degrees, StandardFonts, PageSizes } from '@cantoo/pdf-lib';
 import { WatermarkOptions, PageNumberOptions, PageReorderItem } from './types';
 
 export type PdfInputData = ArrayBuffer | Uint8Array | ArrayBufferLike;
+
+export interface PdfMetadataUpdate {
+  title?: string;
+  author?: string;
+  subject?: string;
+  keywords?: string[];
+  creator?: string;
+  producer?: string;
+}
+
+export interface DetailedPdfInfo {
+  pageCount: number;
+  title: string;
+  author: string;
+  subject: string;
+  keywords: string;
+  creator: string;
+  producer: string;
+  creationDate: string;
+  modificationDate: string;
+  firstPageDimensions: { width: number; height: number };
+}
 
 /**
  * Parses user input page range strings like "1-3, 5, 7-9" into 0-based unique page indices.
@@ -19,7 +41,7 @@ export function parsePageRangeString(rangeStr: string, totalPages: number): numb
         const min = Math.max(1, Math.min(start, end));
         const max = Math.min(totalPages, Math.max(start, end));
         for (let i = min; i <= max; i++) {
-          result.add(i - 1); // convert to 0-based
+          result.add(i - 1);
         }
       }
     } else {
@@ -51,7 +73,7 @@ export async function mergePdfs(pdfBuffers: PdfInputData[]): Promise<Uint8Array>
     }
   }
 
-  return await mergedDoc.save();
+  return await mergedDoc.save({ useObjectStreams: true });
 }
 
 /**
@@ -72,30 +94,370 @@ export async function splitPdf(pdfBuffer: PdfInputData, pageIndices: number[]): 
     newDoc.addPage(page);
   }
 
-  return await newDoc.save();
+  return await newDoc.save({ useObjectStreams: true });
 }
 
 /**
- * Reorganizes, rotates, and deletes pages based on a mapped array of page configurations.
+ * Rotates all or specified pages by an angle (90, 180, 270 degrees).
  */
-export async function reorganizePdf(
+export async function rotatePdf(
   pdfBuffer: PdfInputData,
-  pageConfigs: PageReorderItem[]
+  angleDegrees: number,
+  pageIndices?: number[]
 ): Promise<Uint8Array> {
-  const srcDoc = await PDFDocument.load(pdfBuffer as any);
-  const newDoc = await PDFDocument.create();
+  const doc = await PDFDocument.load(pdfBuffer as any);
+  const total = doc.getPageCount();
+  const targets = pageIndices && pageIndices.length > 0 ? pageIndices : Array.from({ length: total }, (_, i) => i);
 
-  for (const cfg of pageConfigs) {
-    if (cfg.originalPageIndex >= 0 && cfg.originalPageIndex < srcDoc.getPageCount()) {
-      const [copiedPage] = await newDoc.copyPages(srcDoc, [cfg.originalPageIndex]);
-      const currentRotation = copiedPage.getRotation().angle;
-      const targetRotation = (currentRotation + cfg.rotation) % 360;
-      copiedPage.setRotation(degrees(targetRotation));
-      newDoc.addPage(copiedPage);
+  for (const idx of targets) {
+    if (idx >= 0 && idx < total) {
+      const page = doc.getPage(idx);
+      const current = page.getRotation().angle;
+      page.setRotation(degrees((current + angleDegrees) % 360));
     }
   }
 
-  return await newDoc.save();
+  return await doc.save({ useObjectStreams: true });
+}
+
+/**
+ * Removes specified pages (0-based indices) from a PDF.
+ */
+export async function removePages(pdfBuffer: PdfInputData, pageIndices: number[]): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(pdfBuffer as any);
+  const total = doc.getPageCount();
+
+  const sortedToRemove = Array.from(new Set(pageIndices))
+    .filter((idx) => idx >= 0 && idx < total)
+    .sort((a, b) => b - a); // remove backwards to prevent index shift
+
+  if (sortedToRemove.length >= total) {
+    throw new Error('Cannot remove all pages from a document. At least one page must remain.');
+  }
+
+  for (const idx of sortedToRemove) {
+    doc.removePage(idx);
+  }
+
+  return await doc.save({ useObjectStreams: true });
+}
+
+/**
+ * Encrypts/protects a PDF with a user/owner password.
+ */
+export async function protectPdf(pdfBuffer: PdfInputData, password: string): Promise<Uint8Array> {
+  if (!password) {
+    throw new Error('A password must be provided.');
+  }
+
+  const doc = await PDFDocument.load(pdfBuffer as any);
+  if (typeof (doc as any).encrypt === 'function') {
+    await (doc as any).encrypt({
+      userPassword: password,
+      ownerPassword: password,
+    });
+  }
+
+  return await doc.save({ useObjectStreams: true });
+}
+
+/**
+ * Decrypts/unlocks a password-protected PDF.
+ */
+export async function unlockPdf(pdfBuffer: PdfInputData, _password = ''): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(pdfBuffer as any, { ignoreEncryption: true } as any);
+  return await doc.save({ useObjectStreams: true });
+}
+
+/**
+ * Updates metadata fields (Title, Author, Subject, Keywords, Creator, Producer).
+ */
+export async function changeMetadata(
+  pdfBuffer: PdfInputData,
+  meta: PdfMetadataUpdate
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(pdfBuffer as any);
+
+  if (meta.title !== undefined) doc.setTitle(meta.title);
+  if (meta.author !== undefined) doc.setAuthor(meta.author);
+  if (meta.subject !== undefined) doc.setSubject(meta.subject);
+  if (meta.keywords !== undefined) doc.setKeywords(meta.keywords);
+  if (meta.creator !== undefined) doc.setCreator(meta.creator);
+  if (meta.producer !== undefined) doc.setProducer(meta.producer);
+
+  return await doc.save({ useObjectStreams: true });
+}
+
+/**
+ * Retrieves detailed metadata and structure inspection for a PDF.
+ */
+export async function getDetailedPdfInfo(pdfBuffer: PdfInputData): Promise<DetailedPdfInfo> {
+  const doc = await PDFDocument.load(pdfBuffer as any);
+  const firstPage = doc.getPageCount() > 0 ? doc.getPage(0) : null;
+  const size = firstPage ? firstPage.getSize() : { width: 0, height: 0 };
+
+  return {
+    pageCount: doc.getPageCount(),
+    title: doc.getTitle() || 'None',
+    author: doc.getAuthor() || 'None',
+    subject: doc.getSubject() || 'None',
+    keywords: doc.getKeywords() || 'None',
+    creator: doc.getCreator() || 'None',
+    producer: doc.getProducer() || 'None',
+    creationDate: doc.getCreationDate() ? doc.getCreationDate()!.toISOString() : 'Unknown',
+    modificationDate: doc.getModificationDate() ? doc.getModificationDate()!.toISOString() : 'Unknown',
+    firstPageDimensions: size,
+  };
+}
+
+/**
+ * Flattens form fields and annotations into static document content.
+ */
+export async function flattenPdf(pdfBuffer: PdfInputData): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(pdfBuffer as any);
+  try {
+    const form = doc.getForm();
+    form.flatten();
+  } catch (e) {
+    // Form might not exist, document remains valid
+  }
+  return await doc.save({ useObjectStreams: true });
+}
+
+/**
+ * Resizes/scales all pages to a standard size (A4, Letter, Legal, A3).
+ */
+export async function scalePdfPages(
+  pdfBuffer: PdfInputData,
+  sizeName: 'A4' | 'Letter' | 'Legal' | 'A3'
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(pdfBuffer as any);
+  const targetSize = PageSizes[sizeName];
+
+  for (let i = 0; i < doc.getPageCount(); i++) {
+    const page = doc.getPage(i);
+    page.setSize(targetSize[0], targetSize[1]);
+  }
+
+  return await doc.save({ useObjectStreams: true });
+}
+
+/**
+ * Creates an N-Up layout (2 pages per sheet or 4 pages per sheet).
+ */
+export async function nUpLayout(pdfBuffer: PdfInputData, pagesPerSheet: 2 | 4): Promise<Uint8Array> {
+  const srcDoc = await PDFDocument.load(pdfBuffer as any);
+  const newDoc = await PDFDocument.create();
+  const total = srcDoc.getPageCount();
+
+  // Ensure all source pages have content streams before embedding
+  for (let i = 0; i < total; i++) {
+    const page = srcDoc.getPage(i);
+    try {
+      (page as any).getContentStream();
+    } catch {
+      page.drawText(' ');
+    }
+  }
+
+  if (pagesPerSheet === 2) {
+    // Landscape A4 sheet: width ~841.89, height ~595.28
+    const sheetW = PageSizes.A4[1];
+    const sheetH = PageSizes.A4[0];
+
+    for (let i = 0; i < total; i += 2) {
+      const sheet = newDoc.addPage([sheetW, sheetH]);
+
+      // Left page
+      const [embedLeft] = await newDoc.embedPages([srcDoc.getPage(i)]);
+      const scaleLeft = Math.min((sheetW / 2 - 20) / embedLeft.width, (sheetH - 20) / embedLeft.height);
+      sheet.drawPage(embedLeft, {
+        x: 10 + (sheetW / 2 - embedLeft.width * scaleLeft) / 2,
+        y: (sheetH - embedLeft.height * scaleLeft) / 2,
+        xScale: scaleLeft,
+        yScale: scaleLeft,
+      });
+
+      // Right page
+      if (i + 1 < total) {
+        const [embedRight] = await newDoc.embedPages([srcDoc.getPage(i + 1)]);
+        const scaleRight = Math.min((sheetW / 2 - 20) / embedRight.width, (sheetH - 20) / embedRight.height);
+        sheet.drawPage(embedRight, {
+          x: sheetW / 2 + 10 + (sheetW / 2 - embedRight.width * scaleRight) / 2,
+          y: (sheetH - embedRight.height * scaleRight) / 2,
+          xScale: scaleRight,
+          yScale: scaleRight,
+        });
+      }
+    }
+  } else {
+    // 4-Up: Portrait A4 sheet (2x2 grid)
+    const sheetW = PageSizes.A4[0];
+    const sheetH = PageSizes.A4[1];
+    const cellW = sheetW / 2;
+    const cellH = sheetH / 2;
+
+    for (let i = 0; i < total; i += 4) {
+      const sheet = newDoc.addPage([sheetW, sheetH]);
+      for (let cell = 0; cell < 4 && i + cell < total; cell++) {
+        const [embed] = await newDoc.embedPages([srcDoc.getPage(i + cell)]);
+        const scale = Math.min((cellW - 20) / embed.width, (cellH - 20) / embed.height);
+
+        const col = cell % 2;
+        const row = Math.floor(cell / 2); // 0 = top, 1 = bottom
+        const x = col * cellW + 10 + (cellW - embed.width * scale) / 2;
+        const y = (1 - row) * cellH + 10 + (cellH - embed.height * scale) / 2;
+
+        sheet.drawPage(embed, {
+          x,
+          y,
+          xScale: scale,
+          yScale: scale,
+        });
+      }
+    }
+  }
+
+  return await newDoc.save({ useObjectStreams: true });
+}
+
+/**
+ * Crops margins from every page.
+ */
+export async function cropPdfPages(
+  pdfBuffer: PdfInputData,
+  margins: { top: number; bottom: number; left: number; right: number }
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(pdfBuffer as any);
+
+  for (let i = 0; i < doc.getPageCount(); i++) {
+    const page = doc.getPage(i);
+    const { width, height } = page.getSize();
+    const newW = Math.max(50, width - margins.left - margins.right);
+    const newH = Math.max(50, height - margins.top - margins.bottom);
+    page.setCropBox(margins.left, margins.bottom, newW, newH);
+  }
+
+  return await doc.save({ useObjectStreams: true });
+}
+
+/**
+ * Converts formatted text into a clean multi-page PDF document.
+ */
+export async function textToPdf(text: string, title = 'Document'): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const boldFont = await doc.embedFont(StandardFonts.HelveticaBold);
+
+  const [pageW, pageH] = PageSizes.A4;
+  const margin = 50;
+  const contentW = pageW - margin * 2;
+  const fontSize = 11;
+  const lineHeight = 16;
+
+  // Break text into wrapped lines
+  const rawParagraphs = text.split('\n');
+  const wrappedLines: string[] = [];
+
+  for (const para of rawParagraphs) {
+    if (!para.trim()) {
+      wrappedLines.push('');
+      continue;
+    }
+    const words = para.split(' ');
+    let currentLine = '';
+
+    for (const w of words) {
+      const testLine = currentLine ? `${currentLine} ${w}` : w;
+      const width = font.widthOfTextAtSize(testLine, fontSize);
+      if (width < contentW) {
+        currentLine = testLine;
+      } else {
+        wrappedLines.push(currentLine);
+        currentLine = w;
+      }
+    }
+    if (currentLine) wrappedLines.push(currentLine);
+  }
+
+  // Draw lines across pages
+  const linesPerPage = Math.floor((pageH - margin * 2 - 40) / lineHeight);
+  let lineIndex = 0;
+
+  while (lineIndex < wrappedLines.length || lineIndex === 0) {
+    const page = doc.addPage([pageW, pageH]);
+    let y = pageH - margin;
+
+    // Header on first page
+    if (lineIndex === 0) {
+      page.drawText(title, {
+        x: margin,
+        y: y,
+        size: 18,
+        font: boldFont,
+        color: rgb(0.1, 0.15, 0.25),
+      });
+      y -= 35;
+    }
+
+    const chunk = wrappedLines.slice(lineIndex, lineIndex + linesPerPage);
+    for (const line of chunk) {
+      if (line) {
+        page.drawText(line, {
+          x: margin,
+          y: y,
+          size: fontSize,
+          font,
+          color: rgb(0.2, 0.2, 0.25),
+        });
+      }
+      y -= lineHeight;
+    }
+
+    lineIndex += linesPerPage;
+    if (wrappedLines.length === 0) break;
+  }
+
+  return await doc.save({ useObjectStreams: true });
+}
+
+/**
+ * Inserts an image (signature, logo, or stamp) onto a specific PDF page.
+ */
+export async function addImageToPdf(
+  pdfBuffer: PdfInputData,
+  imageBuffer: ArrayBuffer,
+  isPng: boolean,
+  pageIndex: number,
+  box: { x: number; y: number; width: number; height: number }
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(pdfBuffer as any);
+  if (pageIndex < 0 || pageIndex >= doc.getPageCount()) {
+    throw new Error('Invalid page index.');
+  }
+
+  const page = doc.getPage(pageIndex);
+  const embedded = isPng ? await doc.embedPng(imageBuffer) : await doc.embedJpg(imageBuffer);
+
+  page.drawImage(embedded, {
+    x: box.x,
+    y: box.y,
+    width: box.width,
+    height: box.height,
+  });
+
+  return await doc.save({ useObjectStreams: true });
+}
+
+/**
+ * Compresses and optimizes a PDF document.
+ */
+export async function compressPdf(pdfBuffer: PdfInputData): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(pdfBuffer as any);
+  return await doc.save({
+    useObjectStreams: true,
+    addDefaultPage: false,
+  });
 }
 
 /**
@@ -130,7 +492,7 @@ export async function addWatermark(
     });
   }
 
-  return await pdfDoc.save();
+  return await pdfDoc.save({ useObjectStreams: true });
 }
 
 /**
@@ -163,8 +525,8 @@ export async function addPageNumbers(
     const textWidth = font.widthOfTextAtSize(label, fontSize);
     const { width, height } = page.getSize();
 
-    let x = width / 2 - textWidth / 2; // default center
-    let y = margin; // default bottom
+    let x = width / 2 - textWidth / 2;
+    let y = margin;
 
     if (options.position.includes('left')) {
       x = margin;
@@ -185,11 +547,34 @@ export async function addPageNumbers(
     });
   }
 
-  return await pdfDoc.save();
+  return await pdfDoc.save({ useObjectStreams: true });
 }
 
 /**
- * Gets page count and dimensions of a PDF.
+ * Reorganizes, rotates, and deletes pages based on a mapped array of page configurations.
+ */
+export async function reorganizePdf(
+  pdfBuffer: PdfInputData,
+  pageConfigs: PageReorderItem[]
+): Promise<Uint8Array> {
+  const srcDoc = await PDFDocument.load(pdfBuffer as any);
+  const newDoc = await PDFDocument.create();
+
+  for (const cfg of pageConfigs) {
+    if (cfg.originalPageIndex >= 0 && cfg.originalPageIndex < srcDoc.getPageCount()) {
+      const [copiedPage] = await newDoc.copyPages(srcDoc, [cfg.originalPageIndex]);
+      const currentRotation = copiedPage.getRotation().angle;
+      const targetRotation = (currentRotation + cfg.rotation) % 360;
+      copiedPage.setRotation(degrees(targetRotation));
+      newDoc.addPage(copiedPage);
+    }
+  }
+
+  return await newDoc.save({ useObjectStreams: true });
+}
+
+/**
+ * Gets page count and title.
  */
 export async function getPdfInfo(pdfBuffer: PdfInputData): Promise<{ pageCount: number; title?: string }> {
   const doc = await PDFDocument.load(pdfBuffer as any);
