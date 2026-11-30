@@ -1,77 +1,84 @@
 # TxtChor — Self-Hosting & Deployment Guide
 
-This guide explains how to deploy **TxtChor** on your own server (Linux VPS, home server, Raspberry Pi, or dedicated server).
-
-Unlike Stirling-PDF (which requires a 2GB+ container bundling Java, LibreOffice, Ghostscript, and Tesseract), **TxtChor** is designed with a lightweight hybrid architecture:
-- **Zero Heavy Binaries:** No LibreOffice, Java JVM, or Ghostscript required.
-- **Ultra-Lightweight:** Production Docker image is **<30MB** and server memory usage is **<50MB RAM**.
-- **100% Client-Side Privacy:** Heavy document manipulation executes directly in the user's browser, preventing server CPU bottlenecks when multiple users process documents simultaneously.
+This guide explains how to deploy **TxtChor** (Full Stirling-PDF Architecture with TxtChor Branding) on your own server (Linux VPS, home server, or cloud VM).
 
 ---
 
-## Method 1: Docker Compose (Recommended)
+## Architecture Overview
 
-### Prerequisites
-- Docker and Docker Compose installed on your server.
+TxtChor combines:
+1. **Frontend**: Modern React 19 + TypeScript + Mantine UI + Tailwind CSS application located in `frontend/`.
+2. **Backend**: Spring Boot Java application located in `app/` (with standalone compiled runtime in `backend/TxtChor-backend.jar`).
+3. **Engine**: LibreOffice, Tesseract OCR, Ghostscript, OpenCV, and PDFBox providing over 60+ processing tools.
 
-### 1-Command Startup
-In the root directory of `TxtChor`, run:
+---
 
+## Method 1: Docker Compose (1-Command Server Deployment)
+
+The fastest and most reliable way to run TxtChor with all OCR and conversion dependencies pre-configured:
+
+### 1. Start the Stack
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
 
-- **Access URL:** `http://<your-server-ip>:8080/`
-- **Stop Service:** `docker compose down`
-- **View Logs:** `docker compose logs -f`
+### 2. Services Deployed
+- **Web App**: Accessible at `http://<your-server-ip>:3000/` (or port 8080).
+- **Persistent Data**: Configurations, pipeline, and logs are automatically stored in `./data/`.
+
+### 3. Stop or Check Logs
+```bash
+# View live logs
+docker compose logs -f
+
+# Stop containers
+docker compose down
+```
 
 ---
 
-## Method 2: Direct Node.js Deployment with PM2 (Without Docker)
+## Method 2: Direct Host Run (Development / Local Server)
 
-If your server runs Node.js directly (v18, v20, or v22+):
+If you prefer running without Docker on your machine:
 
-### 1. Install & Build
+### 1. Start the Backend API Server
+Ensure Java (21 or 24) is installed:
 ```bash
-# Install dependencies
+# From TxtChor root:
+java -jar backend/TxtChor-backend.jar --server.port=8080
+```
+The backend REST API will be active at `http://localhost:8080/`.
+
+### 2. Start the Frontend Server
+In another terminal:
+```bash
+cd frontend
 npm install
-
-# Build production assets
-npm run build
+npx tsx scripts/setup-env.mts --core
+node scripts/generate-og-metadata.mjs
+npx vite --mode core --port 5173
 ```
-
-### 2. Serve with PM2
-```bash
-# Install PM2 and serve globally
-npm install -g pm2 serve
-
-# Start TxtChor daemon on port 8080
-pm2 start "serve -s dist -l 8080" --name "txtchor"
-
-# Enable start on server reboot
-pm2 startup
-pm2 save
-```
+Open [http://localhost:5173/](http://localhost:5173/) in your browser. All API requests are automatically proxied to `:8080`.
 
 ---
 
-## Method 3: Systemd Service (Ubuntu / Debian Linux)
+## Method 3: Systemd Service (Linux Server Daemon)
 
-Create a systemd service file `/etc/systemd/system/txtchor.service`:
+To keep TxtChor running continuously across server restarts:
 
+Create `/etc/systemd/system/txtchor-backend.service`:
 ```ini
 [Unit]
-Description=TxtChor PDF Suite
+Description=TxtChor Backend Service
 After=network.target
 
 [Service]
 Type=simple
 User=www-data
 WorkingDirectory=/var/www/txtchor
-ExecStart=/usr/bin/npx serve -s dist -l 8080
+ExecStart=/usr/bin/java -jar /var/www/txtchor/backend/TxtChor-backend.jar --server.port=8080
 Restart=always
 RestartSec=5
-Environment=NODE_ENV=production
 
 [Install]
 WantedBy=multi-user.target
@@ -80,45 +87,35 @@ WantedBy=multi-user.target
 Enable and start:
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable --now txtchor
+sudo systemctl enable --now txtchor-backend
 ```
 
 ---
 
-## Domain & SSL Setup (Nginx Reverse Proxy)
+## Domain & HTTPS Setup (Nginx Reverse Proxy)
 
-To expose TxtChor with a domain (e.g. `pdf.yourdomain.com`) and free Let's Encrypt SSL:
+To map TxtChor to your domain with SSL:
 
 ```nginx
 server {
     server_name pdf.yourdomain.com;
 
     location / {
-        proxy_pass http://127.0.0.1:8080;
+        proxy_pass http://127.0.0.1:3000;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        client_max_body_size 150M;
+    }
 
-        # WebSockets support for live HMR/updates
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
+    location /api/ {
+        proxy_pass http://127.0.0.1:8080/api/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        client_max_body_size 150M;
     }
 }
 ```
-
-Run Certbot to obtain free SSL certificates:
-```bash
-sudo certbot --nginx -d pdf.yourdomain.com
-```
-
----
-
-## Health Check & Verification
-
-Test that your deployed service is healthy:
-```bash
-curl -I http://localhost:8080/
-# HTTP/1.1 200 OK
-```
+Run `certbot --nginx -d pdf.yourdomain.com` for free Let's Encrypt SSL.

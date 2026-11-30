@@ -6,6 +6,10 @@ node_modules/
 # Production build
 dist/
 dist-ssr/
+build/
+.gradle/
+data/
+backend/*.jar
 
 # Logs & temp
 *.log

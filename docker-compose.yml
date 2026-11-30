@@ -1,29 +1,45 @@
+# TxtChor — Self-Hosted Production Stack
+# Run with: docker compose up -d
+
 services:
-  txtchor:
+  # Primary Unified Full-Suite Container (Backend + All Native Processing Tools)
+  txtchor-suite:
+    container_name: txtchor-server
+    image: frooodle/s-pdf:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - DOCKER_ENABLE_SECURITY=false
+      - INSTALL_BOOK_AND_ADVANCED_HTML_OPS=false
+      - SYSTEM_DEFAULTLOCALE=en-US
+      - UI_APPNAME=TxtChor
+      - UI_HOMEDESCRIPTION=TxtChor — High Performance PDF & Document Suite
+      - SYSTEM_MAXFILESIZE=150
+      - METRICS_ENABLED=true
+    volumes:
+      - ./data/configs:/configs:rw
+      - ./data/logs:/logs:rw
+      - ./data/customFiles:/customFiles:rw
+      - ./data/pipeline:/pipeline:rw
+      - ./data/tessdata:/usr/share/tessdata:rw
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/api/v1/info/status || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Dedicated Modern Frontend Web Server
+  txtchor-web:
+    container_name: txtchor-frontend
     build:
       context: .
-      dockerfile: Dockerfile
-    container_name: txtchor
+      dockerfile: docker/frontend/Dockerfile
     restart: unless-stopped
     ports:
       - "3000:80"
     environment:
-      - NODE_ENV=production
-    healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  # Optional Hybrid Stirling Backend (uncomment if you wish to run server-side OCR & Word conversion container):
-  # stirling-backend:
-  #   image: frooodle/s-pdf:latest
-  #   container_name: txtchor-backend
-  #   restart: unless-stopped
-  #   environment:
-  #     - DOCKER_ENABLE_SECURITY=false
+      - VITE_API_BASE_URL=http://txtchor-suite:8080
+    depends_on:
+      - txtchor-suite
