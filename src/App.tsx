@@ -21,6 +21,17 @@ import { TextToPdfTool } from './tools/TextToPdfTool';
 import { FlattenTool } from './tools/FlattenTool';
 import { CompressTool } from './tools/CompressTool';
 import { AddImageTool } from './tools/AddImageTool';
+import { SanitizeTool } from './tools/SanitizeTool';
+import { SinglePageTool } from './tools/SinglePageTool';
+import { ShowJsTool } from './tools/ShowJsTool';
+import { RedactTool } from './tools/RedactTool';
+import { RepairTool } from './tools/RepairTool';
+import { SignTool } from './tools/SignTool';
+import { OcrTool } from './tools/OcrTool';
+import { OfficeConvertTool } from './tools/OfficeConvertTool';
+import { RemoveBlanksTool } from './tools/RemoveBlanksTool';
+import { AutoRenameTool } from './tools/AutoRenameTool';
+import { ExtractImagesTool } from './tools/ExtractImagesTool';
 import { ShieldCheck } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -52,6 +63,12 @@ export const App: React.FC = () => {
         {activeTool === 'compare-diff' && (
           <DiffTool onBack={() => setActiveTool(null)} />
         )}
+        {activeTool === 'ocr' && (
+          <OcrTool onBack={() => setActiveTool(null)} />
+        )}
+        {activeTool === 'auto-rename' && (
+          <AutoRenameTool onBack={() => setActiveTool(null)} />
+        )}
 
         {/* Assemble & Organize */}
         {activeTool === 'merge' && (
@@ -75,6 +92,12 @@ export const App: React.FC = () => {
         {activeTool === 'crop-pdf' && (
           <CropTool onBack={() => setActiveTool(null)} />
         )}
+        {activeTool === 'single-page' && (
+          <SinglePageTool onBack={() => setActiveTool(null)} />
+        )}
+        {activeTool === 'remove-blanks' && (
+          <RemoveBlanksTool onBack={() => setActiveTool(null)} />
+        )}
 
         {/* Security & Protect */}
         {activeTool === 'protect-pdf' && (
@@ -86,6 +109,18 @@ export const App: React.FC = () => {
         {activeTool === 'flatten' && (
           <FlattenTool onBack={() => setActiveTool(null)} />
         )}
+        {activeTool === 'sanitize' && (
+          <SanitizeTool onBack={() => setActiveTool(null)} />
+        )}
+        {activeTool === 'show-js' && (
+          <ShowJsTool onBack={() => setActiveTool(null)} />
+        )}
+        {activeTool === 'redact' && (
+          <RedactTool onBack={() => setActiveTool(null)} />
+        )}
+        {activeTool === 'repair' && (
+          <RepairTool onBack={() => setActiveTool(null)} />
+        )}
 
         {/* Mark & Number */}
         {activeTool === 'watermark' && (
@@ -96,6 +131,9 @@ export const App: React.FC = () => {
         )}
         {activeTool === 'add-image' && (
           <AddImageTool onBack={() => setActiveTool(null)} />
+        )}
+        {activeTool === 'sign' && (
+          <SignTool onBack={() => setActiveTool(null)} />
         )}
 
         {/* Convert & Utilities */}
@@ -110,6 +148,12 @@ export const App: React.FC = () => {
         )}
         {activeTool === 'compress' && (
           <CompressTool onBack={() => setActiveTool(null)} />
+        )}
+        {activeTool === 'convert-office' && (
+          <OfficeConvertTool onBack={() => setActiveTool(null)} />
+        )}
+        {activeTool === 'extract-images' && (
+          <ExtractImagesTool onBack={() => setActiveTool(null)} />
         )}
       </main>
 
@@ -129,7 +173,7 @@ export const App: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-4 text-slate-400">
-            <span>20 Complete PDF & Text Tools</span>
+            <span>31 Complete PDF & Text Tools</span>
             <span>•</span>
             <span>Zero Native Bloat</span>
           </div>

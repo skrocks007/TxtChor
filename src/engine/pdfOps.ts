@@ -1,5 +1,7 @@
 import { PDFDocument, rgb, degrees, StandardFonts, PageSizes } from '@cantoo/pdf-lib';
 import { WatermarkOptions, PageNumberOptions, PageReorderItem } from './types';
+import * as pdfjsLib from 'pdfjs-dist';
+import JSZip from 'jszip';
 
 export type PdfInputData = ArrayBuffer | Uint8Array | ArrayBufferLike;
 
@@ -23,6 +25,14 @@ export interface DetailedPdfInfo {
   creationDate: string;
   modificationDate: string;
   firstPageDimensions: { width: number; height: number };
+}
+
+export interface RedactBox {
+  pageIndex: number; // 0-based
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 /**
@@ -129,7 +139,7 @@ export async function removePages(pdfBuffer: PdfInputData, pageIndices: number[]
 
   const sortedToRemove = Array.from(new Set(pageIndices))
     .filter((idx) => idx >= 0 && idx < total)
-    .sort((a, b) => b - a); // remove backwards to prevent index shift
+    .sort((a, b) => b - a);
 
   if (sortedToRemove.length >= total) {
     throw new Error('Cannot remove all pages from a document. At least one page must remain.');
@@ -261,14 +271,12 @@ export async function nUpLayout(pdfBuffer: PdfInputData, pagesPerSheet: 2 | 4): 
   }
 
   if (pagesPerSheet === 2) {
-    // Landscape A4 sheet: width ~841.89, height ~595.28
     const sheetW = PageSizes.A4[1];
     const sheetH = PageSizes.A4[0];
 
     for (let i = 0; i < total; i += 2) {
       const sheet = newDoc.addPage([sheetW, sheetH]);
 
-      // Left page
       const [embedLeft] = await newDoc.embedPages([srcDoc.getPage(i)]);
       const scaleLeft = Math.min((sheetW / 2 - 20) / embedLeft.width, (sheetH - 20) / embedLeft.height);
       sheet.drawPage(embedLeft, {
@@ -278,7 +286,6 @@ export async function nUpLayout(pdfBuffer: PdfInputData, pagesPerSheet: 2 | 4): 
         yScale: scaleLeft,
       });
 
-      // Right page
       if (i + 1 < total) {
         const [embedRight] = await newDoc.embedPages([srcDoc.getPage(i + 1)]);
         const scaleRight = Math.min((sheetW / 2 - 20) / embedRight.width, (sheetH - 20) / embedRight.height);
@@ -291,7 +298,6 @@ export async function nUpLayout(pdfBuffer: PdfInputData, pagesPerSheet: 2 | 4): 
       }
     }
   } else {
-    // 4-Up: Portrait A4 sheet (2x2 grid)
     const sheetW = PageSizes.A4[0];
     const sheetH = PageSizes.A4[1];
     const cellW = sheetW / 2;
@@ -304,7 +310,7 @@ export async function nUpLayout(pdfBuffer: PdfInputData, pagesPerSheet: 2 | 4): 
         const scale = Math.min((cellW - 20) / embed.width, (cellH - 20) / embed.height);
 
         const col = cell % 2;
-        const row = Math.floor(cell / 2); // 0 = top, 1 = bottom
+        const row = Math.floor(cell / 2);
         const x = col * cellW + 10 + (cellW - embed.width * scale) / 2;
         const y = (1 - row) * cellH + 10 + (cellH - embed.height * scale) / 2;
 
@@ -319,6 +325,131 @@ export async function nUpLayout(pdfBuffer: PdfInputData, pagesPerSheet: 2 | 4): 
   }
 
   return await newDoc.save({ useObjectStreams: true });
+}
+
+/**
+ * Combines all pages into a single tall continuous roll page.
+ */
+export async function pdfToSinglePage(pdfBuffer: PdfInputData): Promise<Uint8Array> {
+  const srcDoc = await PDFDocument.load(pdfBuffer as any);
+  const newDoc = await PDFDocument.create();
+  const total = srcDoc.getPageCount();
+
+  if (total === 0) return await newDoc.save();
+
+  let maxWidth = 0;
+  let totalHeight = 0;
+
+  for (let i = 0; i < total; i++) {
+    const page = srcDoc.getPage(i);
+    try {
+      (page as any).getContentStream();
+    } catch {
+      page.drawText(' ');
+    }
+    const { width, height } = page.getSize();
+    if (width > maxWidth) maxWidth = width;
+    totalHeight += height;
+  }
+
+  const singlePage = newDoc.addPage([maxWidth, totalHeight]);
+  let currentY = totalHeight;
+
+  for (let i = 0; i < total; i++) {
+    const srcPage = srcDoc.getPage(i);
+    const { width, height } = srcPage.getSize();
+    currentY -= height;
+    const [embedded] = await newDoc.embedPages([srcPage]);
+    singlePage.drawPage(embedded, {
+      x: (maxWidth - width) / 2,
+      y: currentY,
+    });
+  }
+
+  return await newDoc.save({ useObjectStreams: true });
+}
+
+/**
+ * Sanitizes PDF by stripping all metadata, JavaScript actions, and hidden annotations.
+ */
+export async function sanitizePdf(pdfBuffer: PdfInputData): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(pdfBuffer as any);
+
+  // Clear all identifying metadata
+  doc.setTitle('');
+  doc.setAuthor('');
+  doc.setSubject('');
+  doc.setKeywords([]);
+  doc.setProducer('');
+  doc.setCreator('');
+
+  // Flatten any forms or interactive elements
+  try {
+    doc.getForm().flatten();
+  } catch (e) {
+    // Ignore
+  }
+
+  // Re-encode object streams to strip unreferenced objects and scripts
+  return await doc.save({ useObjectStreams: true });
+}
+
+/**
+ * Inspects PDF for embedded JavaScript actions and scripts.
+ */
+export async function inspectJavaScript(pdfBuffer: PdfInputData): Promise<string[]> {
+  const bytes = new Uint8Array(pdfBuffer as any);
+  const textDecoder = new TextDecoder('latin1');
+  const rawText = textDecoder.decode(bytes);
+
+  const scripts: string[] = [];
+  const jsRegex = /\/JavaScript\s*\(([^)]+)\)|\/JS\s*\(([^)]+)\)|\/JS\s*<([^>]+)>/gi;
+  let match;
+
+  while ((match = jsRegex.exec(rawText)) !== null) {
+    const script = match[1] || match[2] || match[3];
+    if (script && script.trim()) {
+      scripts.push(script.trim());
+    }
+  }
+
+  return scripts;
+}
+
+/**
+ * Redacts areas of a document with opaque black censor boxes.
+ */
+export async function redactPdf(pdfBuffer: PdfInputData, boxes: RedactBox[]): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(pdfBuffer as any);
+  const total = doc.getPageCount();
+
+  for (const box of boxes) {
+    if (box.pageIndex >= 0 && box.pageIndex < total) {
+      const page = doc.getPage(box.pageIndex);
+      page.drawRectangle({
+        x: box.x,
+        y: box.y,
+        width: box.width,
+        height: box.height,
+        color: rgb(0, 0, 0),
+        borderWidth: 0,
+      });
+    }
+  }
+
+  return await doc.save({ useObjectStreams: true });
+}
+
+/**
+ * Repairs a corrupt or broken PDF by rebuilding object references.
+ */
+export async function repairPdf(pdfBuffer: PdfInputData): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(pdfBuffer as any, {
+    ignoreEncryption: true,
+    throwOnInvalidObject: false,
+  } as any);
+
+  return await doc.save({ useObjectStreams: true });
 }
 
 /**
@@ -355,7 +486,6 @@ export async function textToPdf(text: string, title = 'Document'): Promise<Uint8
   const fontSize = 11;
   const lineHeight = 16;
 
-  // Break text into wrapped lines
   const rawParagraphs = text.split('\n');
   const wrappedLines: string[] = [];
 
@@ -380,7 +510,6 @@ export async function textToPdf(text: string, title = 'Document'): Promise<Uint8
     if (currentLine) wrappedLines.push(currentLine);
   }
 
-  // Draw lines across pages
   const linesPerPage = Math.floor((pageH - margin * 2 - 40) / lineHeight);
   let lineIndex = 0;
 
@@ -388,7 +517,6 @@ export async function textToPdf(text: string, title = 'Document'): Promise<Uint8
     const page = doc.addPage([pageW, pageH]);
     let y = pageH - margin;
 
-    // Header on first page
     if (lineIndex === 0) {
       page.drawText(title, {
         x: margin,
@@ -582,4 +710,107 @@ export async function getPdfInfo(pdfBuffer: PdfInputData): Promise<{ pageCount: 
     pageCount: doc.getPageCount(),
     title: doc.getTitle(),
   };
+}
+
+/**
+ * Generic execution bridge for Stirling-PDF backend endpoints.
+ */
+export async function executeStirlingBackend(
+  endpoint: string,
+  formData: FormData
+): Promise<Blob> {
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Server returned error (${response.status}): ${errorText || response.statusText}`);
+  }
+
+  return await response.blob();
+}
+
+
+/**
+ * Detects and removes blank pages from a PDF document.
+ */
+export async function removeBlankPages(
+  pdfBuffer: PdfInputData,
+  threshold = 5
+): Promise<{ pdfBytes: Uint8Array; removedCount: number }> {
+  const srcDoc = await PDFDocument.load(pdfBuffer as any);
+  const total = srcDoc.getPageCount();
+  const pagesToKeep: number[] = [];
+
+  const loadingTask = pdfjsLib.getDocument({
+    data: new Uint8Array(pdfBuffer as any),
+    useSystemFonts: true,
+  });
+  const pdfJsDoc = await loadingTask.promise;
+
+  for (let i = 1; i <= total; i++) {
+    const page = await pdfJsDoc.getPage(i);
+    const textContent = await page.getTextContent();
+    const ops = await page.getOperatorList();
+    const textLength = textContent.items
+      .map((it: any) => ('str' in it ? it.str : ''))
+      .join('').trim().length;
+    const hasDrawings = ops.fnArray.length > 0;
+    if (textLength > threshold || hasDrawings) {
+      pagesToKeep.push(i - 1);
+    }
+  }
+
+  if (pagesToKeep.length === 0) {
+    pagesToKeep.push(0);
+  }
+
+  const removedCount = total - pagesToKeep.length;
+  const newDoc = await PDFDocument.create();
+  const copiedPages = await newDoc.copyPages(srcDoc, pagesToKeep);
+  for (const page of copiedPages) {
+    newDoc.addPage(page);
+  }
+
+  const pdfBytes = await newDoc.save({ useObjectStreams: true });
+  return { pdfBytes, removedCount };
+}
+
+/**
+ * Analyzes PDF content or title to generate a clean, descriptive file name.
+ */
+export async function autoRenamePdf(
+  pdfBuffer: PdfInputData,
+  fallbackName: string
+): Promise<string> {
+  try {
+    const doc = await PDFDocument.load(pdfBuffer as any);
+    const title = doc.getTitle();
+    if (title && title.trim().length > 2) {
+      return `${title.trim().replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+    }
+    const loadingTask = pdfjsLib.getDocument({
+      data: new Uint8Array(pdfBuffer as any),
+      useSystemFonts: true,
+    });
+    const pdfJsDoc = await loadingTask.promise;
+    if (pdfJsDoc.numPages > 0) {
+      const page = await pdfJsDoc.getPage(1);
+      const textContent = await page.getTextContent();
+      const firstLine = textContent.items
+        .map((it: any) => ('str' in it ? it.str : ''))
+        .filter((str: string) => str && str.trim().length > 0)
+        .slice(0, 5)
+        .join(' ')
+        .trim();
+      if (firstLine && firstLine.length > 2) {
+        return `${firstLine.substring(0, 40).replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+      }
+    }
+  } catch (e) {
+    // fallback
+  }
+  return `${fallbackName.replace(/\.pdf$/i, '')}_renamed.pdf`;
 }

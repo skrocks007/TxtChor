@@ -17,9 +17,24 @@ import {
   compressPdf,
   addWatermark,
   addPageNumbers,
+  pdfToSinglePage,
+  sanitizePdf,
+  redactPdf,
+  repairPdf,
+  autoRenamePdf,
 } from '../pdfOps';
 import { compareTexts } from '../textDiff';
 import { PDFDocument } from '@cantoo/pdf-lib';
+
+async function createTestPdf(pageCount = 1, width = 400, height = 600): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < pageCount; i++) {
+    const page = doc.addPage([width, height]);
+    // Ensure content stream exists
+    page.drawText(`Page ${i + 1}`, { x: 50, y: 50, size: 12 });
+  }
+  return await doc.save();
+}
 
 describe('PDF Engine Extended Operations', () => {
   it('correctly parses user page range strings', () => {
@@ -156,5 +171,42 @@ describe('PDF Engine Extended Operations', () => {
     const diff = compareTexts('Line 1\nLine 2', 'Line 1\nLine Modified');
     expect(diff.some((d) => d.added)).toBe(true);
     expect(diff.some((d) => d.removed)).toBe(true);
+  });
+
+  it('combines pages into a continuous single page', async () => {
+    const doc1 = await createTestPdf(3);
+    const single = await pdfToSinglePage(doc1);
+    const parsed = await PDFDocument.load(single);
+    expect(parsed.getPageCount()).toBe(1);
+    const page = parsed.getPage(0);
+    expect(page.getHeight()).toBe(600 * 3);
+  });
+
+  it('sanitizes metadata from a PDF', async () => {
+    const doc1 = await createTestPdf(1);
+    const sanitized = await sanitizePdf(doc1);
+    const parsed = await PDFDocument.load(sanitized);
+    expect(parsed.getTitle()).toBe('');
+    expect(parsed.getAuthor()).toBe('');
+  });
+
+  it('applies redaction boxes to a PDF', async () => {
+    const doc1 = await createTestPdf(1);
+    const redacted = await redactPdf(doc1, [{ pageIndex: 0, x: 50, y: 50, width: 200, height: 40 }]);
+    const parsed = await PDFDocument.load(redacted);
+    expect(parsed.getPageCount()).toBe(1);
+  });
+
+  it('repairs PDF and recovers valid structure', async () => {
+    const doc1 = await createTestPdf(2);
+    const repaired = await repairPdf(doc1);
+    const parsed = await PDFDocument.load(repaired);
+    expect(parsed.getPageCount()).toBe(2);
+  });
+
+  it('auto-renames PDF intelligently based on content', async () => {
+    const textPdf = await textToPdf('Annual Financial Report 2026\nConfidential data inside');
+    const newName = await autoRenamePdf(textPdf, 'unknown.pdf');
+    expect(newName).toContain('Annual');
   });
 });
