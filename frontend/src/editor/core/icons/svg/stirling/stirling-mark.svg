@@ -1,7 +1,94 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <!-- Scale only, anchored at the origin: BrandMark.css morphs these paths with matrices written in the mark's own 71x79 units. -->
-  <g transform="scale(0.303797)">
-    <path class="sui-brandmark__a" d="M0 39 L46.5 0 L46.5 35.5 L0 74.5 Z" />
-    <path class="sui-brandmark__b" d="M24 43 L70.5 4 L70.5 39.5 L24 78.5 Z" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="100%" height="100%">
+  <defs>
+    <!-- Facet Gradients matching Origami Fold Option 1 -->
+    <linearGradient id="tc-grad-t-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1DE9B6"/>
+      <stop offset="100%" stop-color="#00BFA5"/>
+    </linearGradient>
+    <linearGradient id="tc-grad-t-left" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E676"/>
+      <stop offset="100%" stop-color="#00C853"/>
+    </linearGradient>
+    <linearGradient id="tc-grad-t-facet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#69F0AE"/>
+      <stop offset="100%" stop-color="#00E5BE"/>
+    </linearGradient>
+    <linearGradient id="tc-grad-stem-left" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00BFA5"/>
+      <stop offset="100%" stop-color="#00897B"/>
+    </linearGradient>
+    <linearGradient id="tc-grad-stem-right" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5BE"/>
+      <stop offset="100%" stop-color="#00ACC1"/>
+    </linearGradient>
+    <linearGradient id="tc-grad-c-curve" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5BE"/>
+      <stop offset="50%" stop-color="#00D2B4"/>
+      <stop offset="100%" stop-color="#00B0FF"/>
+    </linearGradient>
+    <linearGradient id="tc-grad-c-under" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00897B"/>
+      <stop offset="100%" stop-color="#004D40"/>
+    </linearGradient>
+    <linearGradient id="tc-grad-c-bottom" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5BE"/>
+      <stop offset="100%" stop-color="#0091EA"/>
+    </linearGradient>
+    <linearGradient id="tc-grad-fold-corner" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A7FFEB"/>
+      <stop offset="100%" stop-color="#1DE9B6"/>
+    </linearGradient>
+    <filter id="tc-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#00E5BE" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#tc-glow)">
+    <!-- Top-left outer facet of T bar -->
+    <polygon points="18,14 54,14 36,34 18,34" fill="url(#tc-grad-t-left)" />
+    
+    <!-- Top-center diamond facet -->
+    <polygon points="54,14 74,14 64,28 36,34" fill="url(#tc-grad-t-top)" />
+
+    <!-- Top-right bar before corner dog-ear -->
+    <polygon points="74,14 90,14 102,26 86,34 64,28" fill="url(#tc-grad-t-facet)" />
+
+    <!-- Folded dog-ear corner top-right -->
+    <polygon points="90,14 102,26 90,26" fill="url(#tc-grad-fold-corner)" opacity="0.95" />
+    <polygon points="90,26 102,26 86,34" fill="#004D40" opacity="0.4" />
+
+    <!-- T stem left facet (shadowed origami crease) -->
+    <polygon points="44,30 58,26 58,66 44,52" fill="url(#tc-grad-stem-left)" />
+
+    <!-- T stem right facet -->
+    <polygon points="58,26 72,30 72,50 58,66" fill="url(#tc-grad-stem-right)" />
+
+    <!-- Left body triangular facet under T bar -->
+    <polygon points="18,34 44,30 44,68 18,92" fill="#00796B" />
+    <polygon points="18,34 36,34 44,52 18,68" fill="url(#tc-grad-t-left)" opacity="0.8" />
+
+    <!-- Origami fold flap pointing up-right into the C curve -->
+    <polygon points="18,92 44,68 64,78 38,102" fill="url(#tc-grad-t-facet)" />
+
+    <!-- C upper arm & right wall -->
+    <polygon points="72,30 102,26 102,52 72,50" fill="url(#tc-grad-t-top)" />
+
+    <!-- C inner cavity shadow -->
+    <polygon points="58,66 72,50 102,52 102,74 74,74" fill="#0E1622" />
+
+    <!-- C sweeping origami curl (dynamic 3D curved fold) -->
+    <path d="M 38,102 C 54,92 68,74 74,54 C 84,54 98,54 102,54 C 102,68 94,82 82,92 C 72,100 56,104 38,102 Z" fill="url(#tc-grad-c-curve)" />
+
+    <!-- C bottom shelf -->
+    <polygon points="38,102 78,102 96,86 102,86 86,106 32,106" fill="url(#tc-grad-c-bottom)" />
+
+    <!-- Bottom-left corner fold flap -->
+    <polygon points="18,92 32,106 18,106" fill="url(#tc-grad-fold-corner)" />
+    
+    <!-- Micro origami ambient sparks / particles -->
+    <rect x="10" y="82" width="2.5" height="4" fill="#00E5BE" opacity="0.75" rx="0.5"/>
+    <rect x="14" y="96" width="2" height="3" fill="#1DE9B6" opacity="0.6" rx="0.5"/>
+    <rect x="106" y="38" width="2.5" height="3.5" fill="#00E5BE" opacity="0.8" rx="0.5"/>
+    <rect x="108" y="48" width="2" height="4" fill="#00B0FF" opacity="0.7" rx="0.5"/>
   </g>
 </svg>

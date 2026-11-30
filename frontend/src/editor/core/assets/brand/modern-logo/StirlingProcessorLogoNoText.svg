@@ -1,4 +1,52 @@
-<svg width="22" height="22" viewBox="0 0 117 118" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M4.4266 58.4565L75.1855 0.000123003L75.1856 54.5919L4.4266 113.048L4.4266 58.4565Z" fill="#AD7373"/>
-<path d="M41.7248 62.4581L112.568 3.93241L112.568 58.5889L41.7248 117.115L41.7248 62.4581Z" fill="#8E3131"/>
+<svg width="22" height="22" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="tc-proc-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1DE9B6"/>
+      <stop offset="100%" stop-color="#00BFA5"/>
+    </linearGradient>
+    <linearGradient id="tc-proc-left" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E676"/>
+      <stop offset="100%" stop-color="#00C853"/>
+    </linearGradient>
+    <linearGradient id="tc-proc-facet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#69F0AE"/>
+      <stop offset="100%" stop-color="#00E5BE"/>
+    </linearGradient>
+    <linearGradient id="tc-proc-stem-left" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00BFA5"/>
+      <stop offset="100%" stop-color="#00897B"/>
+    </linearGradient>
+    <linearGradient id="tc-proc-stem-right" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5BE"/>
+      <stop offset="100%" stop-color="#00ACC1"/>
+    </linearGradient>
+    <linearGradient id="tc-proc-c-curve" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5BE"/>
+      <stop offset="50%" stop-color="#00D2B4"/>
+      <stop offset="100%" stop-color="#00B0FF"/>
+    </linearGradient>
+    <linearGradient id="tc-proc-c-bottom" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5BE"/>
+      <stop offset="100%" stop-color="#0091EA"/>
+    </linearGradient>
+    <linearGradient id="tc-proc-fold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A7FFEB"/>
+      <stop offset="100%" stop-color="#1DE9B6"/>
+    </linearGradient>
+  </defs>
+  <polygon points="18,14 54,14 36,34 18,34" fill="url(#tc-proc-left)" />
+  <polygon points="54,14 74,14 64,28 36,34" fill="url(#tc-proc-top)" />
+  <polygon points="74,14 90,14 102,26 86,34 64,28" fill="url(#tc-proc-facet)" />
+  <polygon points="90,14 102,26 90,26" fill="url(#tc-proc-fold)" opacity="0.95" />
+  <polygon points="90,26 102,26 86,34" fill="#004D40" opacity="0.4" />
+  <polygon points="44,30 58,26 58,66 44,52" fill="url(#tc-proc-stem-left)" />
+  <polygon points="58,26 72,30 72,50 58,66" fill="url(#tc-proc-stem-right)" />
+  <polygon points="18,34 44,30 44,68 18,92" fill="#00796B" />
+  <polygon points="18,34 36,34 44,52 18,68" fill="url(#tc-proc-left)" opacity="0.8" />
+  <polygon points="18,92 44,68 64,78 38,102" fill="url(#tc-proc-facet)" />
+  <polygon points="72,30 102,26 102,52 72,50" fill="url(#tc-proc-top)" />
+  <polygon points="58,66 72,50 102,52 102,74 74,74" fill="#0E1622" />
+  <path d="M 38,102 C 54,92 68,74 74,54 C 84,54 98,54 102,54 C 102,68 94,82 82,92 C 72,100 56,104 38,102 Z" fill="url(#tc-proc-c-curve)" />
+  <polygon points="38,102 78,102 96,86 102,86 86,106 32,106" fill="url(#tc-proc-c-bottom)" />
+  <polygon points="18,92 32,106 18,106" fill="url(#tc-proc-fold)" />
 </svg>

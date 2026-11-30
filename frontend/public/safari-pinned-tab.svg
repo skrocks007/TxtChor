@@ -1,4 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <path d="M79 256L309 66V242L79 432V256Z" fill="#000000"/>
-  <path d="M202 268L432 78V255L202 445V268Z" fill="#000000" fill-opacity="0.55"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512">
+  <polygon points="18,14 54,14 36,34 18,34" fill="#000000" />
+  <polygon points="54,14 74,14 64,28 36,34" fill="#000000" />
+  <polygon points="74,14 90,14 102,26 86,34 64,28" fill="#000000" />
+  <polygon points="90,14 102,26 90,26" fill="#000000" opacity="0.9" />
+  <polygon points="44,30 58,26 58,66 44,52" fill="#000000" />
+  <polygon points="58,26 72,30 72,50 58,66" fill="#000000" />
+  <polygon points="18,34 44,30 44,68 18,92" fill="#000000" />
+  <polygon points="18,34 36,34 44,52 18,68" fill="#000000" opacity="0.8" />
+  <polygon points="18,92 44,68 64,78 38,102" fill="#000000" />
+  <polygon points="72,30 102,26 102,52 72,50" fill="#000000" />
+  <path d="M 38,102 C 54,92 68,74 74,54 C 84,54 98,54 102,54 C 102,68 94,82 82,92 C 72,100 56,104 38,102 Z" fill="#000000" />
+  <polygon points="38,102 78,102 96,86 102,86 86,106 32,106" fill="#000000" />
+  <polygon points="18,92 32,106 18,106" fill="#000000" />
 </svg>

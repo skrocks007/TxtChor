@@ -21,7 +21,7 @@ export function BrandMark({ height = "1.6rem", className }: BrandMarkProps) {
       name="stirling-mark"
       size={height}
       className={`sui-brandmark${className ? ` ${className}` : ""}`}
-      title="Stirling"
+      title="TxtChor"
     />
   );
 }
