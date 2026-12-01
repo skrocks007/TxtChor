@@ -324,7 +324,14 @@ function prerenderOgPlugin(options: {
   return {
     name: "prerender-og",
     apply: "build" as const,
-    async closeBundle() {
+    async closeBundle(err?: Error) {
+      if (err) return;
+      const distDir = path.resolve(__dirname, "dist");
+      try {
+        await fs.access(path.join(distDir, "index.html"));
+      } catch {
+        return;
+      }
       const { prerenderOg, buildSitemap, resolveDeployBases } =
         // oxlint-disable-next-line no-restricted-imports -- vite config runs before path aliases resolve, so a relative import is required here
         await import("./scripts/og-prerender.mjs");
@@ -357,7 +364,6 @@ function prerenderOgPlugin(options: {
         );
         return;
       }
-      const distDir = path.resolve(__dirname, "dist");
       const count = await prerenderOg({
         distDir,
         manifest,
