@@ -8,7 +8,7 @@ dist/
 dist-ssr/
 build/
 .gradle/
-data/
+/data/
 backend/*.jar
 
 # Logs & temp
