@@ -10,6 +10,7 @@ COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 
 COPY frontend .
+COPY app/core/src/main/resources/static/fonts /app/core/src/main/resources/static/fonts
 
 # Defaults match prior behaviour. Supabase values are client-publishable build args.
 ARG STIRLING_FLAVOR=core
